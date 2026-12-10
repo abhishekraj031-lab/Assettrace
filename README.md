@@ -12,7 +12,7 @@ Any 6-digit code except 000000 passes email verification.
 
 ## Folders
 
-- `prototype/` — the onboarding prototype. `index.html` is self-contained (React 18 from cdnjs, design-system CSS and JS inlined). `app.js`, `page.css` and `tokens.css` are the readable sources it is built from; `img/` holds the illustrations and logo.
+- `prototype/` — the onboarding prototype. `index.html` is self-contained (React 18 from cdnjs, design-system CSS and JS inlined). `app.js`, `page.css` and `tokens.css` are the readable sources it is built from; `img/` holds the logo.
 - `design-system/` — tokens (`tokens.json`, light and dark), brand book (`README.md`), and 29 React components in `components/bundle.js` (`window.AssetTrace`, CSS class prefix `at-`), with a preview and README per component. Built on shadcn/ui conventions, WCAG 2.1 AA.
 
 ## Run locally

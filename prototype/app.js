@@ -2,7 +2,8 @@
 const A = window.AssetTrace, h = React.createElement, { useState, useEffect, useRef } = React;
 const STATES = ['Arizona','California','Colorado','Florida','Georgia','Illinois','Nevada','New York','North Carolina','Ohio','Pennsylvania','Texas','Washington'];
 const STEPS = ['About you', 'Judgment', 'Payment option', 'Review'];
-const ART = { about: 'shield', judgment: 'doc', payment: 'coins', review: 'clip' };
+const STEP_SUB = ['Contact and account type', 'Case, court and documents', 'Sell or contingency', 'Check and submit'];
+const STEP_SCREENS = ['about', 'judgment', 'payment', 'review'];
 const SCREENS = ['landing','check','signup','verify','about','judgment','payment','review','done'];
 const LABELS = { landing:'Landing', check:'Quick check', signup:'Create account', verify:'Verify email', about:'1 · About you', judgment:'2 · Judgment', payment:'3 · Payment option', review:'4 · Review', done:'Submitted' };
 const EMPTY = { state:'', amount:'', jdate:'', name:'', email:'', password:'', phone:'', acct:'', company:'', role:'', count:'', caseNo:'', court:'', county:'', debtor:'', files:[], later:false, option:'', minPct:'', consent:false, checked:false };
@@ -41,28 +42,38 @@ function App() {
   const bind = (k, extra) => Object.assign({ id: 'f-' + k, value: d[k], error: err[k], onChange: e => set(k, e.target.value) }, extra);
 
   const screens = {
-    landing: () => h('div', { className: 'hero' },
-      h('div', { className: 'hero-copy' },
+    landing: () => h('div', { className: 'land' },
+      h('section', { className: 'hero' },
+        h(A.Badge, { tone: 'outline', dot: true, className: 'hero-pill' }, 'Offers within 24–48 hours of review'),
         h('h1', { tabIndex: -1, className: 'display' }, 'Turn an unpaid court judgment into cash'),
         h('p', { className: 'lead' }, 'AssetTrace buys judgments outright or recovers them on contingency. Check whether yours qualifies in about 30 seconds, with no account needed.'),
-        h('div', { className: 'at-row', style: { padding: 0 } }, h(A.Button, { size: 'lg', onClick: () => go('check'), iconEnd: 'chevron-right' }, 'Check your judgment'), h(A.Button, { size: 'lg', variant: 'ghost', onClick: () => go('signup') }, 'I already have an account')),
+        h('div', { className: 'hero-cta' }, h(A.Button, { size: 'lg', onClick: () => go('check'), iconEnd: 'arrow-right' }, 'Check your judgment'), h(A.Button, { size: 'lg', variant: 'outline', onClick: () => go('signup') }, 'Create an account')),
         h('ul', { className: 'facts' }, [['24–48 h', 'Review time for a new case'], ['2 ways', 'Sell outright or contingency'], ['$0', 'Upfront cost to you']].map(([a, b]) => h('li', { key: a }, h('strong', null, a), h('span', null, b))))),
-      h(HeroArt)),
+      h('section', { className: 'how', 'aria-labelledby': 'how-t' },
+        h('h2', { id: 'how-t', className: 'sec-title' }, 'How it works'),
+        h('ol', { className: 'how-grid' }, [['scale', 'Check eligibility', 'Answer three questions about the judgment. It takes about 30 seconds.'], ['file', 'Submit your case', 'Add the case details and upload the signed judgment. Your progress saves as you go.'], ['dollar', 'Get paid', 'Choose a cash offer now, or a share of what we recover. Nothing is binding until you sign.']].map(([i, t, x], n) =>
+          h('li', { key: t, className: 'at-card how-card' }, h('span', { className: 'tile', 'aria-hidden': true }, h(A.Icon, { name: i, size: 20 })), h('span', { className: 'how-n' }, 'Step ' + (n + 1)), h('h3', null, t), h('p', null, x))))),
+      h('section', { className: 'ways', 'aria-labelledby': 'ways-t' },
+        h('h2', { id: 'ways-t', className: 'sec-title' }, 'Two ways to get paid'),
+        h('div', { className: 'ways-grid' },
+          h('div', { className: 'at-card way' }, h('div', { className: 'way-h' }, h('h3', null, 'Sell to AssetTrace'), h(A.Badge, { tone: 'success', dot: true }, 'Paid when you sign')), h('p', null, 'We buy the judgment and pay you an agreed percentage of its value.'), h('ul', null, ['Certainty and fast payment', 'Percentage agreed with your specialist', 'We take on the collection risk'].map(t => h('li', { key: t }, h(A.Icon, { name: 'check', size: 16 }), t)))),
+          h('div', { className: 'at-card way' }, h('div', { className: 'way-h' }, h('h3', null, 'Contingency'), h(A.Badge, { tone: 'info', dot: true }, 'No cost unless we recover')), h('p', null, 'We pursue the debtor and keep an agreed share of whatever we collect.'), h('ul', null, ['Keep most of the full recovery', 'Paid as money is collected', 'Regular updates from your specialist'].map(t => h('li', { key: t }, h(A.Icon, { name: 'check', size: 16 }), t))))),
+        h('div', { className: 'cta-band at-card' }, h('div', null, h('h3', null, 'Ready to see if your judgment qualifies?'), h('p', null, 'Free, and no account needed.')), h(A.Button, { size: 'lg', onClick: () => go('check'), iconEnd: 'arrow-right' }, 'Check your judgment')))),
 
     check: () => form('Check if your judgment qualifies', 'Three quick questions. No account needed.', [
       h(A.Select, bind('state', { label: 'State where the judgment was issued', placeholder: 'Select a state', options: STATES, required: true })),
       h(A.Field, bind('amount', { label: 'Judgment amount', prefix: '$', inputMode: 'decimal', placeholder: 'e.g. 72,000', required: true, onBlur: () => d.amount && set('amount', money(d.amount).slice(1)) })),
       h(A.Field, bind('jdate', { label: 'Judgment date', type: 'date', max: todayISO(), required: true, hint: 'The date the court entered the judgment.' })),
       d.checked && !Object.values(err).some(Boolean) ? result() : null
-    ], d.checked ? [h(A.Button, { key: 'c', size: 'lg', onClick: () => go('signup') }, 'Continue to create account')] : [h(A.Button, { key: 'c', size: 'lg', onClick: () => { const e = {}; if (!d.state) e.state = 'Select the state'; const n = Number(String(d.amount).replace(/[^0-9.]/g, '')); if (!n) e.amount = 'Enter the judgment amount'; if (!d.jdate) e.jdate = 'Enter the judgment date'; else if (d.jdate > todayISO()) e.jdate = 'The date can’t be in the future'; if (Object.keys(e).length) return fail(e); set('checked', true); } }, 'Check eligibility')], { card: true }),
+    ], d.checked ? [h(A.Button, { key: 'c', size: 'lg', onClick: () => go('signup') }, 'Continue to create account')] : [h(A.Button, { key: 'c', size: 'lg', onClick: () => { const e = {}; if (!d.state) e.state = 'Select the state'; const n = Number(String(d.amount).replace(/[^0-9.]/g, '')); if (!n) e.amount = 'Enter the judgment amount'; if (!d.jdate) e.jdate = 'Enter the judgment date'; else if (d.jdate > todayISO()) e.jdate = 'The date can’t be in the future'; if (Object.keys(e).length) return fail(e); set('checked', true); } }, 'Check eligibility')], { card: true, icon: 'scale', wide: true }),
 
     signup: () => form('Sign up', 'Create a free account to save your case and get your offer.', [
       h(A.Field, bind('name', { label: 'Full name', autoComplete: 'name', required: true })),
       h(A.Field, bind('email', { label: 'Work or personal email', type: 'email', autoComplete: 'email', required: true, placeholder: 'name@company.com' })),
       h('div', null, h(A.Field, bind('password', { label: 'Password', type: 'password', autoComplete: 'new-password', required: true, })),
         h('ul', { className: 'rules', id: 'pw-rules', 'aria-label': 'Password requirements' }, RULES.map(([t, f]) => { const ok = f(d.password); return h('li', { key: t, 'data-ok': ok }, h(A.Icon, { name: ok ? 'check-circle' : 'x', size: 14 }), t, h('span', { className: 'at-sr' }, ok ? ' (met)' : ' (not met)')); }))),
-    ], [h(A.Button, { key: 's', size: 'lg', onClick: () => { const e = {}; if (!d.name.trim()) e.name = 'Enter your full name'; if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) e.email = 'Enter a valid email address, like name@company.com'; if (!RULES.every(([, f]) => f(d.password))) e.password = 'Your password doesn’t meet all the requirements below'; if (Object.keys(e).length) return fail(e); go('verify'); } }, 'Sign up')], { card: true,
-      after: [h('div', { key: 'or', className: 'or', role: 'separator' }, h('span', null, 'Or continue with')), h('div', { key: 'so', className: 'social' }, h(A.Button, { variant: 'secondary', size: 'lg', className: 'soc', onClick: () => social('Google') }, h(GoogleG), 'Google'), h(A.Button, { variant: 'secondary', size: 'lg', className: 'soc', onClick: () => social('Apple') }, h(AppleMark), 'Apple'))],
+    ], [h(A.Button, { key: 's', size: 'lg', onClick: () => { const e = {}; if (!d.name.trim()) e.name = 'Enter your full name'; if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) e.email = 'Enter a valid email address, like name@company.com'; if (!RULES.every(([, f]) => f(d.password))) e.password = 'Your password doesn’t meet all the requirements below'; if (Object.keys(e).length) return fail(e); go('verify'); } }, 'Sign up')], { card: true, icon: 'user',
+      after: [h('div', { key: 'or', className: 'or', role: 'separator' }, h('span', null, 'Or continue with')), h('div', { key: 'so', className: 'social' }, h(A.Button, { variant: 'outline', size: 'lg', className: 'soc', onClick: () => social('Google') }, h(GoogleG), 'Google'), h(A.Button, { variant: 'outline', size: 'lg', className: 'soc', onClick: () => social('Apple') }, h(AppleMark), 'Apple'))],
       below: h('p', { className: 'terms' }, 'By signing up, you agree to AssetTrace’s ', h('a', { href: '#signup' }, 'Terms of Service'), ' and ', h('a', { href: '#signup' }, 'Privacy Policy'), '.') }),
 
     verify: () => h(Verify, { email: d.email || 'you@example.com', onDone: () => go('about'), onChange: () => go('signup'), toast: setToast }),
@@ -151,7 +162,7 @@ function App() {
   }
   function social(p) { set('name', d.name || 'Jordan Lee'); set('email', d.email || 'jordan.lee@example.com'); setToast({ msg: 'Signed in with ' + p + ' (simulated).', tone: 'success' }); go('about'); }
   function section(title, target, rows) {
-    return h(A.Card, { key: title, title, actions: h(A.Button, { variant: 'ghost', size: 'sm', icon: 'note', 'aria-label': 'Edit ' + title, onClick: () => { setToReview(true); go(target); } }, 'Edit') },
+    return h('section', { key: title, className: 'rv' }, h('div', { className: 'rv-h' }, h('h2', null, title), h(A.Button, { variant: 'outline', size: 'sm', icon: 'note', 'aria-label': 'Edit ' + title, onClick: () => { setToReview(true); go(target); } }, 'Edit')),
       h(A.DetailList, { items: rows.filter(Boolean).map(([label, value]) => ({ label, value: value || h('span', { className: 'missing' }, 'Not provided') })) }));
   }
   function submitOnEnter(e) { e.preventDefault(); const b = e.currentTarget.querySelector('.actions .at-btn-primary'); b && b.click(); }
@@ -159,30 +170,46 @@ function App() {
     o = o || {};
     if (o.card) {
       return h('div', { className: 'auth' },
-        h('div', { className: 'at-card authcard' },
-          h('div', { className: 'authhead' }, h('h1', { tabIndex: -1, className: 'title' }, title), sub ? h('p', { className: 'sub' }, sub) : null),
+        h('div', { className: 'at-card authcard' + (o.wide ? ' wide' : '') },
+          h('div', { className: 'authhead' }, h('span', { className: 'tile tile-lg', 'aria-hidden': true }, h(A.Icon, { name: o.icon || 'user', size: 22 })), h('h1', { tabIndex: -1, className: 'title' }, title), sub ? h('p', { className: 'sub' }, sub) : null),
           h('form', { className: 'fields', noValidate: true, onSubmit: submitOnEnter }, ...body, h('div', { className: 'actions full' }, actions), ...(o.after || []))),
         o.below || null);
     }
-    const back = (o.back && !toReview) ? h(A.Button, { key: 'b', variant: 'link', size: 'lg', className: 'backlink', onClick: () => go(o.back) }, 'Back')
-      : (toReview && screen !== 'review' ? h(A.Button, { key: 'b', variant: 'link', size: 'lg', className: 'backlink', onClick: () => go('review') }, 'Cancel') : null);
-    return h('div', { className: 'split' },
-      h('section', { className: 'col' },
-        h('a', { className: 'logo', href: '#landing', 'aria-label': 'AssetTrace home' }, h('img', { src: 'img/logo.png', alt: 'AssetTrace' })),
-        h(StepBar, { current: o.step }),
-        h('div', null, h('h1', { tabIndex: -1, className: 'title' }, title), h('p', { className: 'sub' }, sub)),
-        h('form', { className: 'fields', noValidate: true, onSubmit: submitOnEnter },
-          ...body, h('div', { className: 'actions' + (o.sticky ? ' sticky' : '') }, back, actions)),
-        h('p', { className: 'saved' }, h(A.Icon, { name: 'check', size: 14 }), 'Your progress is saved automatically')),
-      h('aside', { className: 'panel', 'aria-label': 'Why we ask' },
-        h('img', { className: 'illo', src: 'img/' + ART[screen] + '.png', alt: '' }),
-        PANEL[screen] ? h('div', { className: 'panel-copy' }, h('h2', null, PANEL[screen].title), h('ul', null, PANEL[screen].points.map(([i, t]) => h('li', { key: t }, h(A.Icon, { name: i, size: 16 }), t)))) : null));
+    const back = (o.back && !toReview) ? h(A.Button, { key: 'b', variant: 'outline', size: 'lg', icon: 'chevron-left', onClick: () => go(o.back) }, 'Back')
+      : (toReview && screen !== 'review' ? h(A.Button, { key: 'b', variant: 'outline', size: 'lg', onClick: () => go('review') }, 'Cancel') : h('span', { key: 'b' }));
+    const pct = Math.round(o.step / STEPS.length * 100);
+    const tips = PANEL[screen];
+    return h('div', { className: 'wiz' },
+      h('aside', { className: 'wiz-steps', 'aria-label': 'Onboarding progress' },
+        h('div', { className: 'at-card steps-card' },
+          h('div', { className: 'steps-top' }, h('span', { className: 'steps-kicker' }, 'Submit a judgment'), h('span', { className: 'steps-pct' }, pct + '% complete')),
+          h('div', { className: 'steps-bar', 'aria-hidden': true }, h('span', { style: { width: pct + '%' } })),
+          h('ol', { className: 'steps' }, STEPS.map((t, i) => {
+            const st = i < o.step ? 'done' : i === o.step ? 'current' : 'todo';
+            const inner = [h('span', { key: 'm', className: 'step-mark', 'aria-hidden': true }, st === 'done' ? h(A.Icon, { name: 'check', size: 14 }) : i + 1),
+              h('span', { key: 't', className: 'step-txt' }, h('span', { className: 'step-name' }, t), h('span', { className: 'step-sub' }, STEP_SUB[i]), h('span', { className: 'at-sr' }, st === 'done' ? ' (completed)' : st === 'current' ? ' (current step)' : ''))];
+            return h('li', { key: t, 'data-state': st, 'aria-current': st === 'current' ? 'step' : undefined },
+              st === 'done' && !toReview ? h('a', { href: '#' + STEP_SCREENS[i], className: 'step-link' }, ...inner) : h('div', { className: 'step-link' }, ...inner));
+          })),
+          h('p', { className: 'saved' }, h(A.Icon, { name: 'check-circle', size: 14 }), 'Progress saved automatically'))),
+      h('section', { className: 'wiz-main' },
+        h('form', { className: 'at-card wiz-card', noValidate: true, onSubmit: submitOnEnter },
+          h('div', { className: 'wiz-head' }, h('span', { className: 'wiz-eyebrow' }, 'Step ' + (o.step + 1) + ' of ' + STEPS.length), h('h1', { tabIndex: -1, className: 'title' }, title), h('p', { className: 'sub' }, sub)),
+          h('div', { className: 'wiz-body fields' }, ...body),
+          h('div', { className: 'wiz-foot' }, back, h('div', { className: 'wiz-foot-r' }, ...actions)))),
+      h('aside', { className: 'wiz-side', 'aria-label': 'Help' },
+        tips ? h('div', { className: 'at-card tips' }, h('h2', null, tips.title), h('ul', null, tips.points.map(([i, t]) => h('li', { key: t }, h('span', { className: 'tile tile-sm', 'aria-hidden': true }, h(A.Icon, { name: i, size: 14 })), h('span', null, t))))) : null,
+        h('div', { className: 'at-card help' },
+          h('span', { className: 'help-icon', 'aria-hidden': true }, h(A.Icon, { name: 'message', size: 18 })),
+          h('div', null, h('h2', null, 'Questions?'), h('p', null, 'Our case team is here Monday to Friday, 9 am to 6 pm ET.'),
+            h(A.Button, { size: 'sm', variant: 'outline', icon: 'message', onClick: () => setToast({ msg: 'Chat isn’t part of this prototype.', tone: 'info' }) }, 'Chat with us')))));
   }
 
   return h('div', { className: 'app' },
-    ['about', 'judgment', 'payment', 'review'].includes(screen) ? null : h('header', { className: 'top' },
+    h('header', { className: 'top' },
       h('a', { className: 'logo', href: '#landing', 'aria-label': 'AssetTrace home' }, h('img', { src: 'img/logo.png', alt: 'AssetTrace' })),
-      ['landing', 'check', 'signup'].includes(screen) ? h('p', { className: 'toplink' }, 'Already have an account? ', h('a', { href: '#signup', onClick: ev => { ev.preventDefault(); setToast({ msg: 'Sign in isn’t part of this prototype.', tone: 'info' }); } }, 'Log in')) : null),
+      ['landing', 'check', 'signup'].includes(screen) ? h('p', { className: 'toplink' }, 'Already have an account? ', h('a', { href: '#signup', onClick: ev => { ev.preventDefault(); setToast({ msg: 'Sign in isn’t part of this prototype.', tone: 'info' }); } }, 'Log in'))
+        : ['about', 'judgment', 'payment', 'review', 'done'].includes(screen) ? h('div', { className: 'top-r' }, h('span', { className: 'top-user' }, h(A.Avatar, { name: d.name || 'Jordan Lee', size: 'sm' }), d.name || 'Jordan Lee'), screen !== 'done' ? h(A.Button, { variant: 'outline', size: 'sm', onClick: () => setToast({ msg: 'Progress saved. You can come back any time.', tone: 'success' }) }, 'Save and exit') : null) : null),
     h('main', { id: 'main' }, screens[screen]()),
     h('div', { className: 'toast-zone', 'aria-live': 'polite' }, toast ? h(A.Toast, { tone: toast.tone, onClose: () => setToast(null) }, toast.msg) : null),
     h('nav', { className: 'jump', 'aria-label': 'Prototype navigation' }, h('label', { htmlFor: 'jump' }, 'Prototype · jump to'), h('select', { id: 'jump', value: screen, onChange: e => go(e.target.value) }, SCREENS.map(s => h('option', { key: s, value: s }, LABELS[s]))),
@@ -194,7 +221,7 @@ function Verify(p) {
   useEffect(() => { if (left <= 0) return; const t = setTimeout(() => setLeft(left - 1), 1000); return () => clearTimeout(t); }, [left]);
   const submit = () => { if (code.length < 6 || code === '000000') { setBad(true); return; } p.onDone(); };
   return h('div', { className: 'center' }, h('div', { className: 'at-card narrow' },
-    h('div', { className: 'mail', 'aria-hidden': true }, h(A.Icon, { name: 'check-circle', size: 24 })),
+    h('span', { className: 'tile tile-lg', 'aria-hidden': true }, h(A.Icon, { name: 'mail', size: 22 })),
     h('h1', { tabIndex: -1, className: 'title' }, 'Check your email'),
     h('p', { className: 'sub' }, 'Enter the 6-digit code we sent to ', h('strong', null, p.email), '.'),
     h('form', { noValidate: true, onSubmit: e => { e.preventDefault(); submit(); }, className: 'fields' },
@@ -205,24 +232,7 @@ function Verify(p) {
         h(A.Button, { variant: 'link', onClick: p.onChange }, 'Change email')))));
 }
 
-function StepBar(p) {
-  return h('nav', { className: 'stepbar', 'aria-label': 'Onboarding progress' },
-    h('p', null, 'Step ' + (p.current + 1) + ' of ' + STEPS.length, h('span', { className: 'at-sr' }, ': ' + STEPS[p.current])),
-    h('ol', null, STEPS.map((t, i) => h('li', { key: t, 'data-state': i < p.current ? 'done' : i === p.current ? 'current' : 'todo', 'aria-current': i === p.current ? 'step' : undefined, title: t }, h('span', { className: 'at-sr' }, t + (i < p.current ? ' (completed)' : ''))))));
-}
 function GoogleG() { return h('svg', { width: 18, height: 18, viewBox: '0 0 48 48', 'aria-hidden': true }, h('path', { fill: '#EA4335', d: 'M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z' }), h('path', { fill: '#4285F4', d: 'M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z' }), h('path', { fill: '#FBBC05', d: 'M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z' }), h('path', { fill: '#34A853', d: 'M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z' })); }
 function AppleMark() { return h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', 'aria-hidden': true, fill: 'currentColor' }, h('path', { d: 'M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.5-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.4z' })); }
-function Mark() { return h('svg', { width: 22, height: 22, viewBox: '0 0 24 24', 'aria-hidden': true }, h('path', { d: 'M3 20 12 4l9 16', fill: 'none', stroke: 'var(--brand)', strokeWidth: 2.6, strokeLinecap: 'round', strokeLinejoin: 'round' })); }
-
-function HeroArt() {
-  return h('div', { className: 'art', 'aria-hidden': true }, h('div', { className: 'doc' },
-    h('div', { className: 'doc-h' }, h('span', null, 'Judgment'), h(A.StatusBadge, { status: 'under-review' })),
-    h('div', { className: 'doc-amt' }, '$72,000'), h('div', { className: 'doc-sub' }, 'Superior Court of California · Los Angeles'),
-    h(A.Lifecycle, { current: 1, stages: ['Submitted', 'Review', 'Offer', 'Paid'] }),
-    h('div', { className: 'doc-lines' }, [92, 74, 84, 58].map((w, i) => h('span', { key: i, style: { width: w + '%' } })))),
-    h('div', { className: 'chip c1' }, h(A.Icon, { name: 'check-circle', size: 16 }), 'Likely eligible'),
-    h('div', { className: 'chip c2' }, h(A.Icon, { name: 'trend-up', size: 16 }), 'Offer in 24–48 h'));
-}
-
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 }
