@@ -1,0 +1,17 @@
+<!-- @dsCard group="Status" height=90 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Badge preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h('div', { className: 'at-row', style: { padding: 0 } },
+      h(A.Badge, null, 'Neutral'), h(A.Badge, { tone: 'info' }, 'Info'), h(A.Badge, { tone: 'success' }, 'Success'),
+      h(A.Badge, { tone: 'warning' }, 'Warning'), h(A.Badge, { tone: 'danger' }, 'Danger'), h(A.Badge, { tone: 'violet' }, 'Violet'),
+      h(A.Badge, { tone: 'teal' }, 'Teal'), h(A.Badge, { tone: 'outline' }, 'CA'))
+  ));
+</script>
+</body>
+</html>

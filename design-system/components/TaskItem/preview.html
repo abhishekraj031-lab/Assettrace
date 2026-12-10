@@ -1,0 +1,18 @@
+<!-- @dsCard group="Workflow" height=420 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>TaskItem preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.TaskItem, { number: 1, title: 'Contact creditor', status: 'completed', assignee: 'Cole Stark', due: 'Apr 24' }),
+    h(A.TaskItem, { number: 2, title: 'Record creditor response', status: 'in-progress', current: true, defaultOpen: true, assignee: 'Cole Stark', due: 'Apr 22', overdue: true,
+      description: 'Once the creditor replies, record whether they want to proceed.',
+      actions: [h(A.Button, { key: 'a', size: 'sm' }, 'Creditor accepted'), h(A.Button, { key: 'd', size: 'sm', variant: 'destructive-outline' }, 'Disqualify lead'), h(A.Button, { key: 'n', size: 'sm', variant: 'ghost', icon: 'plus' }, 'Add note')] }),
+    h(A.TaskItem, { number: 3, title: 'Send LOI to creditor', status: 'locked' })
+  ));
+</script>
+</body>
+</html>

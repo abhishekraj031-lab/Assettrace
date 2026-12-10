@@ -1,0 +1,14 @@
+<!-- @dsCard group="Navigation" height=80 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Lifecycle preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.Lifecycle, { current: 2, stages: ['New', 'Outreach', 'Acquisition', 'Acquired', 'Recovery', 'Recovered'] })
+  ));
+</script>
+</body>
+</html>

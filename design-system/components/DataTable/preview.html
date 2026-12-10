@@ -1,0 +1,25 @@
+<!-- @dsCard group="Data" height=330 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>DataTable preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.DataTable, { caption: 'Leads', defaultSort: { key: 'court', dir: 'asc' }, columns: [
+      { key: 'name', header: 'Case', sortable: true, render: function (r) { return h('div', null, h('div', { style: { fontWeight: 500 } }, r.name), h('div', { className: 'at-hint' }, r.id)); } },
+      { key: 'state', header: 'State', render: function (r) { return h(A.Badge, { tone: 'outline' }, r.state); } },
+      { key: 'court', header: 'Court date', sortable: true },
+      { key: 'amount', header: 'Amount', numeric: true, sortable: true, render: function (r) { return '$' + r.amount.toLocaleString('en-US'); } },
+      { key: 'owner', header: 'Assignee', render: function (r) { return h(A.Avatar, { name: r.owner, showName: true }); } },
+      { key: 'status', header: 'Status', render: function (r) { return h(A.StatusBadge, { status: r.status }); } } ],
+      rows: [
+        { id: '2023-CV-1235', name: 'Smith vs. City Council', state: 'CA', court: '2026-01-30', amount: 240000, owner: 'Cole Stark', status: 'new' },
+        { id: '2023-CV-1236', name: 'Johnson vs. State Board', state: 'CA', court: '2026-02-15', amount: 180500, owner: 'Anna Rodriguez', status: 'outreach' },
+        { id: '2023-CV-1237', name: 'Garcia vs. Metro Transit', state: 'TX', court: '2026-03-03', amount: 950750, owner: 'David Varner', status: 'acquisition' },
+        { id: '2023-CV-1240', name: 'Martinez vs. Housing Authority', state: 'FL', court: '2026-06-05', amount: 275300, owner: 'Cole Stark', status: 'disqualified' } ] })
+  ));
+</script>
+</body>
+</html>

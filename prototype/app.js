@@ -1,0 +1,228 @@
+{
+const A = window.AssetTrace, h = React.createElement, { useState, useEffect, useRef } = React;
+const STATES = ['Arizona','California','Colorado','Florida','Georgia','Illinois','Nevada','New York','North Carolina','Ohio','Pennsylvania','Texas','Washington'];
+const STEPS = ['About you', 'Judgment', 'Payment option', 'Review'];
+const ART = { about: 'shield', judgment: 'doc', payment: 'coins', review: 'clip' };
+const SCREENS = ['landing','check','signup','verify','about','judgment','payment','review','done'];
+const LABELS = { landing:'Landing', check:'Quick check', signup:'Create account', verify:'Verify email', about:'1 · About you', judgment:'2 · Judgment', payment:'3 · Payment option', review:'4 · Review', done:'Submitted' };
+const EMPTY = { state:'', amount:'', jdate:'', name:'', email:'', password:'', phone:'', acct:'', company:'', role:'', count:'', caseNo:'', court:'', county:'', debtor:'', files:[], later:false, option:'', minPct:'', consent:false, checked:false };
+const load = () => { try { return Object.assign({}, EMPTY, JSON.parse(localStorage.getItem('at-onb') || '{}')); } catch (e) { return Object.assign({}, EMPTY); } };
+const money = v => { const n = Number(String(v).replace(/[^0-9.]/g, '')); return n ? '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 }) : ''; };
+const fmtDate = s => { if (!s) return ''; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const yearsAgo = s => { if (!s) return 0; const [y, m, d] = s.split('-').map(Number); return (Date.now() - new Date(y, m - 1, d)) / 3.156e10; };
+const RULES = [['At least 8 characters', p => p.length >= 8], ['Upper and lowercase letters', p => /[a-z]/.test(p) && /[A-Z]/.test(p)], ['At least one number', p => /\d/.test(p)], ['At least one symbol, like ! @ # ?', p => /[^A-Za-z0-9]/.test(p)]];
+
+const PANEL = {
+  check: { title: 'Free, and no account needed', points: [['lock', 'Three answers, about 30 seconds.'], ['check-circle', 'We only buy or recover judgments from US state and federal courts.'], ['info', 'Nothing is shared or submitted until you review it.']] },
+  signup: { title: 'Why create an account?', points: [['file', 'Your case is saved as you go, so you can finish later.'], ['user', 'You get a named case specialist and can track every step.'], ['lock', 'Your documents are encrypted in transit and at rest.']] },
+  verify: { title: 'Keeping your case secure', points: [['lock', 'We verify your email before any case details are collected.'], ['info', 'The code expires after 10 minutes.']] },
+  about: { title: 'Why we ask', points: [['user', 'Your phone number lets your specialist reach you about offers quickly.'], ['info', 'Businesses and law firms can add colleagues later.']] },
+  judgment: { title: 'Where to find this', points: [['file', 'The case number, court and amount are on the judgment document from the court.'], ['upload', 'A clear PDF or photo of the signed judgment speeds up review by about a day.'], ['info', 'Missing something? Upload it later from your case page.']] },
+  payment: { title: 'Not sure which to pick?', points: [['check-circle', 'Sell to AssetTrace suits you if you want certainty and payment soon.'], ['trend-up', 'Contingency suits you if you can wait and want a share of the full recovery.'], ['user', 'You can change your mind before signing any agreement.']] },
+  review: { title: 'What happens after you submit', points: [['user', 'A case specialist reviews your judgment within 24–48 hours.'], ['file', 'You receive an offer or a recovery plan by email and on your case page.'], ['check-circle', 'Nothing is binding until you sign an agreement.']] }
+};
+
+function App() {
+  const [d, setD] = useState(load);
+  const [screen, setScreen] = useState(() => SCREENS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'landing');
+  const [err, setErr] = useState({});
+  const [toReview, setToReview] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [setup, setSetup] = useState({});
+  useEffect(() => { try { localStorage.setItem('at-onb', JSON.stringify(d)); } catch (e) {} }, [d]);
+  useEffect(() => { const f = () => { const s = location.hash.slice(1); if (SCREENS.includes(s)) { setScreen(s); setErr({}); } }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  useEffect(() => { const t = document.querySelector('main h1'); t && t.focus(); window.scrollTo(0, 0); }, [screen]);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 6000); return () => clearTimeout(t); }, [toast]);
+  const set = (k, v) => { setD(o => Object.assign({}, o, { [k]: v })); if (err[k]) setErr(e => Object.assign({}, e, { [k]: undefined })); };
+  const go = s => { setErr({}); location.hash = s; setScreen(s); };
+  const fail = e => { setErr(e); const k = Object.keys(e)[0]; setTimeout(() => { const el = document.getElementById('f-' + k); el && el.focus(); }, 0); return false; };
+  const next = s => go(toReview ? 'review' : s);
+  const bind = (k, extra) => Object.assign({ id: 'f-' + k, value: d[k], error: err[k], onChange: e => set(k, e.target.value) }, extra);
+
+  const screens = {
+    landing: () => h('div', { className: 'hero' },
+      h('div', { className: 'hero-copy' },
+        h('h1', { tabIndex: -1, className: 'display' }, 'Turn an unpaid court judgment into cash'),
+        h('p', { className: 'lead' }, 'AssetTrace buys judgments outright or recovers them on contingency. Check whether yours qualifies in about 30 seconds, with no account needed.'),
+        h('div', { className: 'at-row', style: { padding: 0 } }, h(A.Button, { size: 'lg', onClick: () => go('check'), iconEnd: 'chevron-right' }, 'Check your judgment'), h(A.Button, { size: 'lg', variant: 'ghost', onClick: () => go('signup') }, 'I already have an account')),
+        h('ul', { className: 'facts' }, [['24–48 h', 'Review time for a new case'], ['2 ways', 'Sell outright or contingency'], ['$0', 'Upfront cost to you']].map(([a, b]) => h('li', { key: a }, h('strong', null, a), h('span', null, b))))),
+      h(HeroArt)),
+
+    check: () => form('Check if your judgment qualifies', 'Three quick questions. No account needed.', [
+      h(A.Select, bind('state', { label: 'State where the judgment was issued', placeholder: 'Select a state', options: STATES, required: true })),
+      h(A.Field, bind('amount', { label: 'Judgment amount', prefix: '$', inputMode: 'decimal', placeholder: 'e.g. 72,000', required: true, onBlur: () => d.amount && set('amount', money(d.amount).slice(1)) })),
+      h(A.Field, bind('jdate', { label: 'Judgment date', type: 'date', max: todayISO(), required: true, hint: 'The date the court entered the judgment.' })),
+      d.checked && !Object.values(err).some(Boolean) ? result() : null
+    ], d.checked ? [h(A.Button, { key: 'c', size: 'lg', onClick: () => go('signup') }, 'Continue to create account')] : [h(A.Button, { key: 'c', size: 'lg', onClick: () => { const e = {}; if (!d.state) e.state = 'Select the state'; const n = Number(String(d.amount).replace(/[^0-9.]/g, '')); if (!n) e.amount = 'Enter the judgment amount'; if (!d.jdate) e.jdate = 'Enter the judgment date'; else if (d.jdate > todayISO()) e.jdate = 'The date can’t be in the future'; if (Object.keys(e).length) return fail(e); set('checked', true); } }, 'Check eligibility')], { card: true }),
+
+    signup: () => form('Sign up', 'Create a free account to save your case and get your offer.', [
+      h(A.Field, bind('name', { label: 'Full name', autoComplete: 'name', required: true })),
+      h(A.Field, bind('email', { label: 'Work or personal email', type: 'email', autoComplete: 'email', required: true, placeholder: 'name@company.com' })),
+      h('div', null, h(A.Field, bind('password', { label: 'Password', type: 'password', autoComplete: 'new-password', required: true, })),
+        h('ul', { className: 'rules', id: 'pw-rules', 'aria-label': 'Password requirements' }, RULES.map(([t, f]) => { const ok = f(d.password); return h('li', { key: t, 'data-ok': ok }, h(A.Icon, { name: ok ? 'check-circle' : 'x', size: 14 }), t, h('span', { className: 'at-sr' }, ok ? ' (met)' : ' (not met)')); }))),
+    ], [h(A.Button, { key: 's', size: 'lg', onClick: () => { const e = {}; if (!d.name.trim()) e.name = 'Enter your full name'; if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) e.email = 'Enter a valid email address, like name@company.com'; if (!RULES.every(([, f]) => f(d.password))) e.password = 'Your password doesn’t meet all the requirements below'; if (Object.keys(e).length) return fail(e); go('verify'); } }, 'Sign up')], { card: true,
+      after: [h('div', { key: 'or', className: 'or', role: 'separator' }, h('span', null, 'Or continue with')), h('div', { key: 'so', className: 'social' }, h(A.Button, { variant: 'secondary', size: 'lg', className: 'soc', onClick: () => social('Google') }, h(GoogleG), 'Google'), h(A.Button, { variant: 'secondary', size: 'lg', className: 'soc', onClick: () => social('Apple') }, h(AppleMark), 'Apple'))],
+      below: h('p', { className: 'terms' }, 'By signing up, you agree to AssetTrace’s ', h('a', { href: '#signup' }, 'Terms of Service'), ' and ', h('a', { href: '#signup' }, 'Privacy Policy'), '.') }),
+
+    verify: () => h(Verify, { email: d.email || 'you@example.com', onDone: () => go('about'), onChange: () => go('signup'), toast: setToast }),
+
+    about: () => form('Tell us about you', 'So your specialist knows who they’re working with.', [
+      h(A.Field, bind('phone', { label: 'Mobile number', type: 'tel', autoComplete: 'tel-national', prefix: '+1', placeholder: '(202) 555-0143', required: true, onBlur: () => { const n = d.phone.replace(/\D/g, ''); if (n.length === 10) set('phone', '(' + n.slice(0, 3) + ') ' + n.slice(3, 6) + '-' + n.slice(6)); } })),
+      h(A.RadioCardGroup, { legend: 'You are submitting as', value: d.acct, onChange: v => set('acct', v), options: [{ value: 'individual', label: 'An individual', description: 'The judgment is in your own name.' }, { value: 'business', label: 'A business', description: 'The judgment is owed to your company.' }, { value: 'lawfirm', label: 'A law firm', description: 'You represent the creditor.' }] }),
+      err.acct ? h('p', { className: 'at-error', id: 'f-acct', tabIndex: -1 }, err.acct) : null,
+      d.acct === 'business' || d.acct === 'lawfirm' ? h('div', { className: 'grid2' }, h(A.Field, bind('company', { label: d.acct === 'lawfirm' ? 'Firm name' : 'Company name', autoComplete: 'organization', required: true })), h(A.Field, bind('role', { label: 'Your role', optional: true, placeholder: d.acct === 'lawfirm' ? 'e.g. Attorney' : 'e.g. Finance manager' }))) : null,
+      h(A.RadioCardGroup, { legend: 'How many judgments do you want to submit?', value: d.count, onChange: v => set('count', v), options: [{ value: '1', label: 'Just this one' }, { value: '2-10', label: '2 to 10', description: 'Start with one; you can add the rest from your case page.' }, { value: '10+', label: 'More than 10' }] }),
+      err.count ? h('p', { className: 'at-error', id: 'f-count', tabIndex: -1 }, err.count) : null,
+      d.count === '10+' ? h(A.Alert, { tone: 'info', title: 'We’ll set you up for bulk submission' }, 'Continue with one judgment now, and a specialist will contact you about uploading the rest as a spreadsheet.') : null
+    ], [h(A.Button, { key: 'n', size: 'lg', onClick: () => { const e = {}; if (d.phone.replace(/\D/g, '').length !== 10) e.phone = 'Enter a 10-digit US mobile number'; if (!d.acct) e.acct = 'Choose who you are submitting as'; if ((d.acct === 'business' || d.acct === 'lawfirm') && !d.company.trim()) e.company = 'Enter the name'; if (!d.count) e.count = 'Choose how many judgments'; if (Object.keys(e).length) return fail(e); next('judgment'); } }, toReview ? 'Save and return to review' : 'Continue')], { step: 0 }),
+
+    judgment: () => form('Tell us about your judgment', 'We filled in what you told us earlier. Check it matches the court document.', [
+      h('div', { className: 'grid2' }, h(A.Field, bind('caseNo', { label: 'Case number', placeholder: 'e.g. 2023-CV-1234', required: true, autoComplete: 'off' })), h(A.Field, bind('debtor', { label: 'Debtor name', required: true, hint: 'The person or company that owes the money.' }))),
+      h('div', { className: 'grid2' }, h(A.Field, bind('court', { label: 'Court', placeholder: 'e.g. Superior Court of California', required: true })), h(A.Field, bind('county', { label: 'County', placeholder: 'e.g. Los Angeles', required: true }))),
+      h('div', { className: 'grid3' }, h(A.Select, bind('state', { label: 'State', placeholder: 'Select', options: STATES, required: true })), h(A.Field, bind('amount', { label: 'Judgment amount', prefix: '$', inputMode: 'decimal', required: true })), h(A.Field, bind('jdate', { label: 'Judgment date', type: 'date', max: todayISO(), required: true }))),
+      yearsAgo(d.jdate) > 9 ? h(A.Alert, { tone: 'warning', title: 'This judgment may need renewal' }, 'Judgments in many states expire after 10 years. We’ll check its renewal status during review.') : null,
+      d.later ? null : h(A.FileUpload, { key: 'fu', label: 'Judgment document', accept: '.pdf,.jpg,.jpeg,.png', defaultFiles: d.files, onChange: f => set('files', f), hint: 'PDF, JPG or PNG, up to 10 MB each. The signed judgment and any renewals.' }),
+      err.files ? h('p', { className: 'at-error', id: 'f-files', tabIndex: -1 }, err.files) : null,
+      h(A.Checkbox, { label: 'I’ll upload documents later', description: 'Review starts once the judgment document is uploaded.', checked: d.later, onChange: e => set('later', e.target.checked) })
+    ], [h(A.Button, { key: 'n', size: 'lg', onClick: () => { const e = {}; if (!d.caseNo.trim()) e.caseNo = 'Enter the case number from the judgment'; if (!d.debtor.trim()) e.debtor = 'Enter the debtor’s name'; if (!d.court.trim()) e.court = 'Enter the court'; if (!d.county.trim()) e.county = 'Enter the county'; if (!d.later && !d.files.length) e.files = 'Upload the judgment document, or choose to upload it later'; if (Object.keys(e).length) return fail(e); next('payment'); } }, toReview ? 'Save and return to review' : 'Continue')], { step: 1, back: 'about' }),
+
+    payment: () => { const amt = Number(String(d.amount).replace(/[^0-9.]/g, '')) || 0; return form('How would you like to be paid?', 'Choose what matters more to you: certainty now, or a share of the full recovery.', [
+      h(A.RadioCardGroup, { legend: 'Payment option', value: d.option, onChange: v => set('option', v), options: [
+        { value: 'sell', label: 'Sell to AssetTrace', badge: 'Paid when you sign', badgeTone: 'success', description: 'We buy your judgment and pay you an agreed percentage of its value. The percentage is set with your specialist.', extra: h(A.Field, bind('minPct', { label: 'Lowest percentage you would accept', suffix: '%', inputMode: 'decimal', optional: true, placeholder: 'e.g. 60', hint: amt && Number(d.minPct) ? 'That’s at least ' + money(amt * Number(d.minPct) / 100) + ' on your ' + money(amt) + ' judgment.' : 'Helps us shape a fair first offer.' })) },
+        { value: 'contingency', label: 'Contingency', badge: 'No cost unless we recover', badgeTone: 'info', description: 'We pursue the debtor and keep an agreed share of whatever we collect. You receive the rest as it’s recovered.' },
+        { value: 'undecided', label: 'Not sure yet', description: 'Your specialist will explain both options for your judgment before you decide.' }] }),
+      err.option ? h('p', { className: 'at-error', id: 'f-option', tabIndex: -1 }, err.option) : null
+    ], [h(A.Button, { key: 'n', size: 'lg', onClick: () => { const e = {}; if (!d.option) e.option = 'Choose a payment option'; const p = Number(d.minPct); if (d.option === 'sell' && d.minPct && (!(p > 0) || p > 100)) e.minPct = 'Enter a percentage between 1 and 100'; if (Object.keys(e).length) return fail(e); go('review'); setToReview(true); } }, 'Continue to review')], { step: 2, back: 'judgment' }); },
+
+    review: () => form('Review and submit', 'Check everything is right. You can edit any section.', [
+      section('About you', 'about', [['Full name', d.name], ['Email', d.email], ['Mobile', d.phone ? '+1 ' + d.phone : ''], ['Submitting as', { individual: 'An individual', business: 'A business', lawfirm: 'A law firm' }[d.acct]], d.company ? [d.acct === 'lawfirm' ? 'Firm' : 'Company', d.company + (d.role ? ' · ' + d.role : '')] : null, ['Judgments to submit', { '1': 'Just this one', '2-10': '2 to 10', '10+': 'More than 10' }[d.count]]]),
+      section('Judgment', 'judgment', [['Case number', d.caseNo], ['Debtor', d.debtor], ['Court', d.court], ['County, state', [d.county, d.state].filter(Boolean).join(', ')], ['Judgment amount', money(d.amount)], ['Judgment date', fmtDate(d.jdate)], ['Documents', d.later || !d.files.length ? 'To be uploaded later' : d.files.map(f => f.name).join(', ')]]),
+      section('Payment option', 'payment', [['Option', { sell: 'Sell to AssetTrace', contingency: 'Contingency', undecided: 'Not sure yet' }[d.option]], d.option === 'sell' && d.minPct ? ['Lowest % accepted', d.minPct + '%'] : null]),
+      h(A.Checkbox, { id: 'f-consent', label: 'The information above is accurate, and I agree to AssetTrace reviewing this judgment.', checked: d.consent, onChange: e => set('consent', e.target.checked) }),
+      err.consent ? h('p', { className: 'at-error' }, err.consent) : null
+    ], [h(A.Button, { key: 's', size: 'lg', onClick: () => { if (!d.consent) return fail({ consent: 'Confirm the details to submit' }); setToReview(false); go('done'); } }, 'Submit case')], { step: 3, back: 'payment', sticky: true }),
+
+    done: () => {
+      const hasDocs = !d.later && d.files.length > 0;
+      const docsDone = hasDocs || setup.docs, idDone = setup.id;
+      const when = new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      const order = [!docsDone && 'docs', !idDone && 'id'].filter(Boolean);
+      const st = k => (k === 'docs' ? docsDone : idDone) ? 'done' : order[0] === k ? 'current' : 'todo';
+      const allSet = docsDone && idDone;
+      const optLabel = { sell: 'Sell to AssetTrace', contingency: 'Contingency', undecided: 'Not sure yet' }[d.option] || 'Not chosen';
+      const steps = [
+        { title: 'Create your account', description: (d.email || 'Email') + ' verified', status: 'done' },
+        { title: 'Submit judgment details', description: [d.caseNo || '2023-CV-1234', money(d.amount)].filter(Boolean).join(' · '), status: 'done' },
+        { title: 'Upload the judgment document', description: docsDone ? (hasDocs ? d.files.length + ' file(s) uploaded' : '1 file uploaded') : 'PDF or photo of the signed judgment. Review starts once we have it.', status: st('docs'), action: { label: 'Upload', onClick: () => { setSetup(o => Object.assign({}, o, { docs: true })); setToast({ msg: 'Judgment document uploaded (simulated).', tone: 'success' }); } } },
+        { title: 'Verify your identity', description: idDone ? 'Identity confirmed' : 'Photo ID and a quick selfie. Takes about 2 minutes.', status: st('id'), action: { label: 'Start', onClick: () => { setSetup(o => Object.assign({}, o, { id: true })); setToast({ msg: 'Identity verified (simulated).', tone: 'success' }); } } },
+        { title: 'Review your offer', description: 'We’ll email you when it’s ready', status: 'todo', meta: 'After review' }
+      ];
+      return h('div', { className: 'done2' },
+        h('div', { className: 'done2-main' },
+          h('div', { className: 'done2-head' },
+            h(A.Badge, { tone: 'success', dot: true }, 'Case submitted'),
+            h('h1', { tabIndex: -1, className: 'display' }, allSet ? 'You’re all set!' : 'You’re nearly there!'),
+            h('p', { className: 'lead' }, allSet ? 'Your case is with a specialist now. We’ll email ' : 'Finish the steps below so a specialist can start reviewing your judgment. We’ve sent a confirmation to ', h('strong', null, d.email || 'your inbox'), allSet ? ' when your offer is ready.' : '.')),
+          h(A.OnboardingChecklist, { title: 'Case setup', description: allSet ? 'Everything we need is in.' : 'Most people finish in under 5 minutes.', steps }),
+          h('div', { className: 'done2-actions' },
+            h(A.Button, { variant: 'outline', onClick: () => setToast({ msg: 'The case page comes in the next prototype phase.', tone: 'info' }) }, 'Go to my cases'),
+            h(A.Button, { variant: 'ghost', icon: 'plus', onClick: () => { setSetup({}); setD(o => Object.assign({}, EMPTY, { name: o.name, email: o.email, phone: o.phone, acct: o.acct, company: o.company, role: o.role, count: o.count })); go('judgment'); } }, 'Submit another judgment'))),
+        h('aside', { className: 'done2-side', 'aria-label': 'Case details' },
+          h(A.Card, { title: 'Case timeline', description: d.caseNo || '2023-CV-1234' },
+            h(A.Timeline, { label: 'Case timeline', items: [
+              { title: 'Account created', time: when, status: 'done' },
+              { title: 'Case submitted', time: when, status: 'done', description: optLabel + (money(d.amount) ? ' · ' + money(d.amount) : '') },
+              { title: 'Specialist review', time: allSet ? '1–2 business days' : 'Waiting on you', status: allSet ? 'current' : 'upcoming', description: allSet ? 'We check the court record and the debtor’s assets.' : 'Starts once your setup steps are done.' },
+              { title: 'Offer or recovery plan', status: 'upcoming' },
+              { title: 'Agreement signed', status: 'upcoming', description: 'Nothing is binding before this.' }] })),
+          h('div', { className: 'at-card help' },
+            h('span', { className: 'help-icon', 'aria-hidden': true }, h(A.Icon, { name: 'message', size: 18 })),
+            h('div', null, h('h2', null, 'Questions?'), h('p', null, 'Our case team is here Monday to Friday, 9 am to 6 pm ET.'),
+              h('div', { className: 'help-actions' },
+                h(A.Button, { size: 'sm', variant: 'outline', icon: 'message', onClick: () => setToast({ msg: 'Chat isn’t part of this prototype.', tone: 'info' }) }, 'Chat with us'),
+                h(A.Button, { size: 'sm', variant: 'ghost', icon: 'mail', onClick: () => setToast({ msg: 'Email support isn’t part of this prototype.', tone: 'info' }) }, 'Email support'))))));
+    }
+  };
+
+  function result() {
+    const old = yearsAgo(d.jdate) > 9;
+    return h(A.Alert, { tone: old ? 'warning' : 'success', title: old ? 'Likely eligible, with a renewal check' : 'Good news: your judgment likely qualifies' }, (old ? 'Older judgments may need renewal; we’ll check that for you. ' : '') + 'Create a free account to add the details and get your offer within 24–48 hours of submitting.');
+  }
+  function social(p) { set('name', d.name || 'Jordan Lee'); set('email', d.email || 'jordan.lee@example.com'); setToast({ msg: 'Signed in with ' + p + ' (simulated).', tone: 'success' }); go('about'); }
+  function section(title, target, rows) {
+    return h(A.Card, { key: title, title, actions: h(A.Button, { variant: 'ghost', size: 'sm', icon: 'note', 'aria-label': 'Edit ' + title, onClick: () => { setToReview(true); go(target); } }, 'Edit') },
+      h(A.DetailList, { items: rows.filter(Boolean).map(([label, value]) => ({ label, value: value || h('span', { className: 'missing' }, 'Not provided') })) }));
+  }
+  function submitOnEnter(e) { e.preventDefault(); const b = e.currentTarget.querySelector('.actions .at-btn-primary'); b && b.click(); }
+  function form(title, sub, body, actions, o) {
+    o = o || {};
+    if (o.card) {
+      return h('div', { className: 'auth' },
+        h('div', { className: 'at-card authcard' },
+          h('div', { className: 'authhead' }, h('h1', { tabIndex: -1, className: 'title' }, title), sub ? h('p', { className: 'sub' }, sub) : null),
+          h('form', { className: 'fields', noValidate: true, onSubmit: submitOnEnter }, ...body, h('div', { className: 'actions full' }, actions), ...(o.after || []))),
+        o.below || null);
+    }
+    const back = (o.back && !toReview) ? h(A.Button, { key: 'b', variant: 'link', size: 'lg', className: 'backlink', onClick: () => go(o.back) }, 'Back')
+      : (toReview && screen !== 'review' ? h(A.Button, { key: 'b', variant: 'link', size: 'lg', className: 'backlink', onClick: () => go('review') }, 'Cancel') : null);
+    return h('div', { className: 'split' },
+      h('section', { className: 'col' },
+        h('a', { className: 'logo', href: '#landing', 'aria-label': 'AssetTrace home' }, h('img', { src: 'img/logo.png', alt: 'AssetTrace' })),
+        h(StepBar, { current: o.step }),
+        h('div', null, h('h1', { tabIndex: -1, className: 'title' }, title), h('p', { className: 'sub' }, sub)),
+        h('form', { className: 'fields', noValidate: true, onSubmit: submitOnEnter },
+          ...body, h('div', { className: 'actions' + (o.sticky ? ' sticky' : '') }, back, actions)),
+        h('p', { className: 'saved' }, h(A.Icon, { name: 'check', size: 14 }), 'Your progress is saved automatically')),
+      h('aside', { className: 'panel', 'aria-label': 'Why we ask' },
+        h('img', { className: 'illo', src: 'img/' + ART[screen] + '.png', alt: '' }),
+        PANEL[screen] ? h('div', { className: 'panel-copy' }, h('h2', null, PANEL[screen].title), h('ul', null, PANEL[screen].points.map(([i, t]) => h('li', { key: t }, h(A.Icon, { name: i, size: 16 }), t)))) : null));
+  }
+
+  return h('div', { className: 'app' },
+    ['about', 'judgment', 'payment', 'review'].includes(screen) ? null : h('header', { className: 'top' },
+      h('a', { className: 'logo', href: '#landing', 'aria-label': 'AssetTrace home' }, h('img', { src: 'img/logo.png', alt: 'AssetTrace' })),
+      ['landing', 'check', 'signup'].includes(screen) ? h('p', { className: 'toplink' }, 'Already have an account? ', h('a', { href: '#signup', onClick: ev => { ev.preventDefault(); setToast({ msg: 'Sign in isn’t part of this prototype.', tone: 'info' }); } }, 'Log in')) : null),
+    h('main', { id: 'main' }, screens[screen]()),
+    h('div', { className: 'toast-zone', 'aria-live': 'polite' }, toast ? h(A.Toast, { tone: toast.tone, onClose: () => setToast(null) }, toast.msg) : null),
+    h('nav', { className: 'jump', 'aria-label': 'Prototype navigation' }, h('label', { htmlFor: 'jump' }, 'Prototype · jump to'), h('select', { id: 'jump', value: screen, onChange: e => go(e.target.value) }, SCREENS.map(s => h('option', { key: s, value: s }, LABELS[s]))),
+      h('button', { type: 'button', onClick: () => { setSetup({}); setD(Object.assign({}, EMPTY)); setToReview(false); go('landing'); } }, 'Reset')));
+}
+
+function Verify(p) {
+  const [code, setCode] = useState(''), [left, setLeft] = useState(30), [bad, setBad] = useState(false), [k, setK] = useState(0);
+  useEffect(() => { if (left <= 0) return; const t = setTimeout(() => setLeft(left - 1), 1000); return () => clearTimeout(t); }, [left]);
+  const submit = () => { if (code.length < 6 || code === '000000') { setBad(true); return; } p.onDone(); };
+  return h('div', { className: 'center' }, h('div', { className: 'at-card narrow' },
+    h('div', { className: 'mail', 'aria-hidden': true }, h(A.Icon, { name: 'check-circle', size: 24 })),
+    h('h1', { tabIndex: -1, className: 'title' }, 'Check your email'),
+    h('p', { className: 'sub' }, 'Enter the 6-digit code we sent to ', h('strong', null, p.email), '.'),
+    h('form', { noValidate: true, onSubmit: e => { e.preventDefault(); submit(); }, className: 'fields' },
+      h(A.OtpInput, { key: k, label: 'Verification code', error: bad, onChange: c => { setCode(c); setBad(false); } }),
+      bad ? h('p', { className: 'at-error', role: 'alert' }, 'That code isn’t right. Check the email or resend a new code.') : h('p', { className: 'at-hint', style: { margin: 0 } }, 'Prototype: any 6 digits except 000000 work.'),
+      h(A.Button, { size: 'lg', type: 'submit' }, 'Verify email'),
+      h('div', { className: 'verify-links' }, left > 0 ? h('span', { className: 'at-hint', 'aria-live': 'off' }, 'Resend code in 0:' + String(left).padStart(2, '0')) : h(A.Button, { variant: 'link', onClick: () => { setLeft(30); setK(k + 1); p.toast({ msg: 'New code sent to ' + p.email, tone: 'success' }); } }, 'Resend code'),
+        h(A.Button, { variant: 'link', onClick: p.onChange }, 'Change email')))));
+}
+
+function StepBar(p) {
+  return h('nav', { className: 'stepbar', 'aria-label': 'Onboarding progress' },
+    h('p', null, 'Step ' + (p.current + 1) + ' of ' + STEPS.length, h('span', { className: 'at-sr' }, ': ' + STEPS[p.current])),
+    h('ol', null, STEPS.map((t, i) => h('li', { key: t, 'data-state': i < p.current ? 'done' : i === p.current ? 'current' : 'todo', 'aria-current': i === p.current ? 'step' : undefined, title: t }, h('span', { className: 'at-sr' }, t + (i < p.current ? ' (completed)' : ''))))));
+}
+function GoogleG() { return h('svg', { width: 18, height: 18, viewBox: '0 0 48 48', 'aria-hidden': true }, h('path', { fill: '#EA4335', d: 'M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z' }), h('path', { fill: '#4285F4', d: 'M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z' }), h('path', { fill: '#FBBC05', d: 'M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z' }), h('path', { fill: '#34A853', d: 'M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z' })); }
+function AppleMark() { return h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', 'aria-hidden': true, fill: 'currentColor' }, h('path', { d: 'M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.5-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.4z' })); }
+function Mark() { return h('svg', { width: 22, height: 22, viewBox: '0 0 24 24', 'aria-hidden': true }, h('path', { d: 'M3 20 12 4l9 16', fill: 'none', stroke: 'var(--brand)', strokeWidth: 2.6, strokeLinecap: 'round', strokeLinejoin: 'round' })); }
+
+function HeroArt() {
+  return h('div', { className: 'art', 'aria-hidden': true }, h('div', { className: 'doc' },
+    h('div', { className: 'doc-h' }, h('span', null, 'Judgment'), h(A.StatusBadge, { status: 'under-review' })),
+    h('div', { className: 'doc-amt' }, '$72,000'), h('div', { className: 'doc-sub' }, 'Superior Court of California · Los Angeles'),
+    h(A.Lifecycle, { current: 1, stages: ['Submitted', 'Review', 'Offer', 'Paid'] }),
+    h('div', { className: 'doc-lines' }, [92, 74, 84, 58].map((w, i) => h('span', { key: i, style: { width: w + '%' } })))),
+    h('div', { className: 'chip c1' }, h(A.Icon, { name: 'check-circle', size: 16 }), 'Likely eligible'),
+    h('div', { className: 'chip c2' }, h(A.Icon, { name: 'trend-up', size: 16 }), 'Offer in 24–48 h'));
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+}

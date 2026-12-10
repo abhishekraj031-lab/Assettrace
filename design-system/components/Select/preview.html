@@ -1,0 +1,15 @@
+<!-- @dsCard group="Forms" height=200 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Select preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.Select, { label: 'State', placeholder: 'Select a state', options: ['California', 'Florida', 'Texas'], required: true }),
+    h(A.Select, { label: 'Disqualification reason', placeholder: 'Select a reason', options: ['Judgment already paid', 'Creditor declined', 'Debtor in bankruptcy', 'Other'], error: 'Choose a reason to continue' })
+  ));
+</script>
+</body>
+</html>

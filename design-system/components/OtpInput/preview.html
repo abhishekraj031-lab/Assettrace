@@ -1,0 +1,15 @@
+<!-- @dsCard group="Forms" height=110 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>OtpInput preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.OtpInput, { label: 'Verification code' }),
+    h('p', { className: 'at-hint', style: { margin: 0 } }, 'Didn\u2019t get it? You can resend the code in 0:30.')
+  ));
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!-- @dsCard group="Feedback" height=150 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Toast preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.Toast, { tone: 'success', actionLabel: 'Undo' }, 'Contact creditor marked complete'),
+    h(A.Toast, { tone: 'error' }, 'Couldn\u2019t save the due date. Try again.')
+  ));
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!-- @dsCard group="Forms" height=380 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>RadioCardGroup preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.RadioCardGroup, { legend: 'How would you like to be paid?', defaultValue: 'sell', options: [
+      { value: 'sell', label: 'Sell to AssetTrace', badge: 'Paid upfront', badgeTone: 'success', description: 'We buy your judgment and pay an agreed percentage once the agreement is signed.', extra: h(A.Field, { label: 'Minimum percentage you would accept', suffix: '%', inputMode: 'decimal', placeholder: 'e.g. 60' }) },
+      { value: 'contingency', label: 'Contingency', badge: 'No cost unless we recover', badgeTone: 'info', description: 'We pursue recovery and keep an agreed share of what we collect.' },
+      { value: 'undecided', label: 'Not sure yet', description: 'A specialist will walk you through both options.' }
+    ] })
+  ));
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!-- @dsCard group="Foundations" height=110 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Icon preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h('div', { className: 'at-row', style: { padding: 0, color: 'var(--foreground)' } },
+      ['check', 'x', 'chevron-down', 'upload', 'file', 'info', 'alert', 'check-circle', 'trash', 'calendar', 'user', 'search', 'sort', 'lock', 'plus', 'note', 'trend-up', 'trend-down', 'home', 'users', 'briefcase', 'settings', 'logout', 'help', 'filter', 'more', 'bell', 'mail', 'phone', 'clock', 'dollar', 'chart', 'grid', 'scale', 'shield', 'message', 'external', 'arrow-right'].map(function (n) { return h(A.Icon, { key: n, name: n, size: 20, label: n }); }))
+  ));
+</script>
+</body>
+</html>

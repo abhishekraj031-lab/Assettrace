@@ -1,0 +1,17 @@
+<!-- @dsCard group="Feedback" height=260 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Alert preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.Alert, { tone: 'info', title: 'Post-acquisition is locked' }, 'It unlocks when all 18 pre-acquisition tasks are complete or marked not applicable.'),
+    h(A.Alert, { tone: 'warning', title: 'Debtor may be in bankruptcy' }, 'Confirm in the Bankruptcy check task before sending the LOI.'),
+    h(A.Alert, { tone: 'danger', title: 'Lead disqualified on Apr 24, 2026' }, 'Reason: judgment already paid. This lead is closed and cannot be reopened.'),
+    h(A.Alert, { tone: 'success', title: 'Case submitted' }, 'We\u2019ll review it within 24\u201348 hours.')
+  ));
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!-- @dsCard group="Actions" height=150 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Button preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h('div', { className: 'at-row', style: { padding: 0 } },
+      h(A.Button, null, 'Continue'),
+      h(A.Button, { variant: 'secondary' }, 'Save draft'),
+      h(A.Button, { variant: 'outline', icon: 'plus' }, 'Add note'),
+      h(A.Button, { variant: 'ghost' }, 'Cancel'),
+      h(A.Button, { variant: 'destructive' }, 'Disqualify lead'),
+      h(A.Button, { variant: 'link' }, 'Resend code')),
+    h('div', { className: 'at-row', style: { padding: 0 } },
+      h(A.Button, { size: 'lg' }, 'Submit case'),
+      h(A.Button, { size: 'sm', variant: 'outline' }, 'Mark complete'),
+      h(A.Button, { loading: true }, 'Submitting'),
+      h(A.Button, { disabled: true }, 'Disabled'),
+      h(A.Button, { variant: 'outline', iconOnly: true, icon: 'note', 'aria-label': 'Edit due date' }))
+  ));
+</script>
+</body>
+</html>

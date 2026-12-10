@@ -1,0 +1,16 @@
+<!-- @dsCard group="Data" height=90 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Avatar preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h('div', { className: 'at-row', style: { padding: 0 } },
+      h(A.Avatar, { name: 'Cole Stark', size: 'sm' }), h(A.Avatar, { name: 'Anna Rodriguez' }), h(A.Avatar, { name: 'David Varner', size: 'lg' }),
+      h(A.Avatar, { name: 'Mitchel Johnson', role: 'Lead specialist', showName: true }))
+  ));
+</script>
+</body>
+</html>

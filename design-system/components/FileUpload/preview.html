@@ -1,0 +1,14 @@
+<!-- @dsCard group="Forms" height=250 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>FileUpload preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.FileUpload, { label: 'Judgment documents', optional: true, accept: '.pdf,.jpg,.jpeg,.png', defaultFiles: [{ name: 'Judgment-2023-CV-7637.pdf', size: 3565158 }] })
+  ));
+</script>
+</body>
+</html>

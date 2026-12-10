@@ -1,0 +1,17 @@
+<!-- @dsCard group="Data" height=160 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>StatCard preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 } },
+      h(A.StatCard, { icon: 'briefcase', label: 'Total leads', value: '200', delta: 10.5 }),
+      h(A.StatCard, { icon: 'dollar', tone: 'success', label: 'Total judgment value', value: '$158,700', delta: -15.2 }),
+      h(A.StatCard, { icon: 'clock', tone: 'warning', label: 'Overdue tasks', value: '7', delta: 12.5, invert: true }))
+  ));
+</script>
+</body>
+</html>

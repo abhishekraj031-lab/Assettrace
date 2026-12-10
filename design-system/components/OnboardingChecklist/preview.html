@@ -1,0 +1,19 @@
+<!-- @dsCard group="Workflow" height=420 subtitle="Numbered steps with progress ring and Done / Start actions" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>OnboardingChecklist preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.OnboardingChecklist, { title: "You're nearly there!", description: 'Finish these steps so we can start working on your judgment.', steps: [
+      { title: 'Create your account', description: 'Email verified', status: 'done' },
+      { title: 'Tell us about the judgment', description: 'Case 2023-CV-1235 · $48,250', status: 'done' },
+      { title: 'Upload the judgment document', description: 'PDF or photo of the signed judgment', status: 'current', action: { label: 'Upload' } },
+      { title: 'Verify your identity', description: 'Takes about 2 minutes', status: 'todo', action: { label: 'Start' } },
+      { title: 'Review our offer', description: 'Available after review', status: 'todo', meta: '1 to 2 days' }] })
+  ));
+</script>
+</body>
+</html>

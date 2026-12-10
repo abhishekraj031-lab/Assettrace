@@ -1,0 +1,17 @@
+<!-- @dsCard group="Overlays" height=420 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Dialog preview</title></head>
+<body>
+<div id="root" class=""></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.Dialog, { title: 'Disqualify this lead?', description: 'Disqualified leads are closed permanently and cannot be reopened.', alert: true,
+      footer: [h(A.Button, { key: 'c', variant: 'ghost' }, 'Cancel'), h(A.Button, { key: 'd', variant: 'destructive' }, 'Disqualify lead')] },
+      h(A.Select, { label: 'Reason', required: true, placeholder: 'Select a reason', options: ['Judgment already paid', 'Creditor declined', 'Debtor in bankruptcy', 'Other'] }),
+      h(A.Field, { label: 'Details', multiline: true, optional: true, placeholder: 'Visible to your team in the activity log' }))
+  ));
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!-- @dsCard group="Forms" height=330 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Field preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.Field, { label: 'Full name', placeholder: 'e.g. Jordan Lee', autoComplete: 'name', required: true }),
+    h(A.Field, { label: 'Judgment amount', prefix: '$', inputMode: 'decimal', placeholder: '0.00', hint: 'The total amount awarded by the court.' }),
+    h(A.Field, { label: 'Email', type: 'email', defaultValue: 'jordan@lee', error: 'Enter a valid email address, like name@company.com' }),
+    h(A.Field, { label: 'Notes', multiline: true, optional: true, placeholder: 'Add context for your team' })
+  ));
+</script>
+</body>
+</html>

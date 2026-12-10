@@ -1,0 +1,16 @@
+<!-- @dsCard group="Forms" height=130 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Checkbox preview</title></head>
+<body>
+<div id="root" class="at-stack"></div>
+<script>
+  var A = window.AssetTrace, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.Checkbox, { label: 'Assign the same person to all tasks in this stage', defaultChecked: true }),
+    h(A.Checkbox, { label: 'I agree to the Terms of Service and Privacy Policy', description: 'Required to submit your case.' }),
+    h(A.Checkbox, { label: 'Disabled option', disabled: true })
+  ));
+</script>
+</body>
+</html>
